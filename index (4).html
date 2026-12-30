@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disha Online Classes Admin</title>
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3F51B5;
+            --primary-dark: #303F9F;
+            --secondary: #FF4081;
+            --success: #4CAF50;
+            --danger: #F44336;
+            --warning: #FF9800;
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+            --border: #E0E0E0;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+
+        /* Typography */
+        h1, h2, h3 { font-weight: 600; margin-top: 0; color: var(--primary); }
+        p { color: var(--text-light); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s;
+            gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-icon { padding: 8px; border-radius: 50%; width: 36px; height: 36px; justify-content: center; }
+        .btn-edit { background: #E3F2FD; color: #1976D2; }
+        .btn-delete { background: #FFEBEE; color: #D32F2F; }
+
+        /* Upload Button */
+        .btn-upload {
+            background: #E8EAF6;
+            color: var(--primary);
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-top: 6px;
+            border-radius: 6px;
+        }
+
+        /* Login */
+        #login-screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), #7986CB);
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        /* Dashboard */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .card-nav {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+        .card-nav:hover { transform: translateY(-10px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+        .card-nav .material-icons { font-size: 60px; color: var(--primary); margin-bottom: 20px; }
+
+        /* List Items */
+        .list-card { background: white; border-radius: 20px; box-shadow: var(--shadow); overflow: hidden; }
+        .item-row {
+            display: flex;
+            align-items: center;
+            padding: 18px 25px;
+            border-bottom: 1px solid #F1F2F6;
+            transition: background 0.2s;
+        }
+        .item-row:hover { background: #F8F9FA; }
+        .item-row img { width: 50px; height: 50px; object-fit: contain; margin-right: 20px; background: #F5F6FA; padding: 6px; border-radius: 12px; }
+        .item-content { flex-grow: 1; }
+        .item-actions { display: flex; gap: 10px; }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-open { background: #E8F5E9; color: #2E7D32; }
+        .badge-closed { background: #FFF3E0; color: #EF6C00; }
+        .badge-type { background: #F3E5F5; color: #7B1FA2; border: 1px solid #7B1FA2; }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 25px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 500; margin-bottom: 8px; color: var(--text-light); }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+        }
+
+        .upload-status {
+            font-size: 12px;
+            color: var(--primary);
+            margin-top: 4px;
+            display: none;
+        }
+
+        /* Toggle switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 26px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--danger); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        .hidden { display: none !important; }
+        .breadcrumb { margin-bottom: 20px; font-size: 13px; color: var(--text-light); }
+        .breadcrumb span { color: var(--primary); font-weight: 500; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-box">
+        <span class="material-icons" style="font-size: 60px; color: var(--primary); margin-bottom: 15px;">admin_panel_settings</span>
+        <h2>Admin Login</h2>
+        <input type="email" id="admin-email" placeholder="Email Address">
+        <input type="password" id="admin-password" placeholder="Password">
+        <button class="btn btn-primary" style="width: 100%;" onclick="login()">Sign In</button>
+        <p id="login-error" style="color: var(--danger); font-size: 13px; margin-top: 15px;"></p>
+    </div>
+</div>
+
+<div id="main-content" class="hidden">
+    <div class="container">
+        <div class="header">
+            <h3>Disha Online Classes Admin</h3>
+            <button class="btn" style="color: var(--danger);" onclick="logout()">
+                <span class="material-icons">logout</span> Logout
+            </button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard">
+            <div id="total" style="background:#fff;padding:16px;margin-bottom:16px;border-radius:10px;font-weight:600">Total Users: …</div>
+            <div class="dashboard-grid">
+                <div class="card-nav" onclick="showSection('home-items')">
+                    <span class="material-icons">category</span>
+                    <h3>Categories & Services</h3>
+                    <p>Manage Categories &amp; Services</p>
+                </div>
+                <div class="card-nav" onclick="showSection('updates')">
+                    <span class="material-icons">campaign</span>
+                    <h3>Updates</h3>
+                    <p>App News &amp; Alerts</p>
+                </div>
+                <div class="card-nav" onclick="showSection('products')">
+                    <span class="material-icons">shopping_bag</span>
+                    <h3>Store Products</h3>
+                    <p>Manage Paid Content &amp; Products</p>
+                </div>
+                <div class="card-nav" onclick="showSection('settings-config')">
+                    <span class="material-icons">settings</span>
+                    <h3>Settings &amp; Maintenance</h3>
+                    <p>App Config &amp; Realtime DB</p>
+                </div>
+                <div class="card-nav" onclick="openExtra('banners')"><span class="material-icons">view_carousel</span><h3>Banners</h3><p>Slider posters</p></div>
+                <div class="card-nav" onclick="openExtra('ranks')"><span class="material-icons">leaderboard</span><h3>Users &amp; Rank</h3><p>Leads aur results</p></div>
+                <div class="card-nav" onclick="openExtra('doubts')"><span class="material-icons">help</span><h3>Doubts</h3><p>Jawab dein</p></div>
+                <div class="card-nav" onclick="openExtra('links')"><span class="material-icons">link</span><h3>App Links</h3><p>WhatsApp, Telegram, YouTube</p></div>
+            </div>
+        </div>
+
+        <!-- App Settings & Maintenance Config View -->
+        <div id="settings-config-section" class="hidden">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn btn-icon" onclick="showSection('dashboard')">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                    <h2 style="margin:0">App Settings &amp; Realtime Maintenance</h2>
+                </div>
+            </div>
+            <div class="list-card" style="margin-top:20px; padding: 30px;">
+                <div class="form-group">
+                    <label>Privacy Policy URL</label>
+                    <input type="text" id="config-privacy-url" placeholder="https://...">
+                </div>
+
+                <hr style="border: 0; border-top: 1px solid #E0E0E0; margin: 25px 0;">
+
+                <div class="form-group">
+                    <label style="font-size: 16px; font-weight: 600; color: var(--primary);">Realtime DB Maintenance Mode</label>
+                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                        <label class="switch">
+                            <input type="checkbox" id="maintenance-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <span id="maintenance-status-text" style="font-weight: 500;">Checking status...</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 15px;" onclick="saveConfig()">Save Configurations &amp; Maintenance Mode</button>
+            </div>
+        </div>
+
+        <!-- Hierarchy View (Categories & Services) -->
+        <div id="hierarchy-section" class="hidden">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn btn-icon" style="background: white;" id="hier-back-btn">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                    <h2 id="hier-title" style="margin:0">Categories</h2>
+                </div>
+                <button class="btn btn-success" id="hier-add-btn">
+                    <span class="material-icons">add</span> Add Category
+                </button>
+            </div>
+            <div class="breadcrumb" id="hier-breadcrumb"></div>
+            <div class="list-card" id="hier-container"></div>
+        </div>
+
+        <!-- Updates View -->
+        <div id="updates-section" class="hidden">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn btn-icon" onclick="showSection('dashboard')">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                    <h2 style="margin:0">Updates</h2>
+                </div>
+                <button class="btn btn-success" onclick="openModal('update-modal')">
+                    <span class="material-icons">add</span> New Post
+                </button>
+            </div>
+            <div class="list-card" id="updates-container" style="margin-top:20px;"></div>
+        </div>
+
+        <!-- Question View -->
+        <div id="questions-section" class="hidden">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn btn-icon" id="ques-back-btn">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                    <h2 id="ques-title" style="margin:0">Questions</h2>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn" style="background: #E8F5E9; color: #2E7D32;" onclick="openModal('bulk-question-modal')">
+                        <span class="material-icons">upload_file</span> Bulk Upload
+                    </button>
+                    <button class="btn btn-success" onclick="openModal('question-modal')">
+                        <span class="material-icons">add</span> Add Question
+                    </button>
+                </div>
+            </div>
+            <div class="list-card" id="questions-container" style="margin-top:20px;"></div>
+        </div>
+
+        <!-- Store Products View -->
+        <div id="products-section" class="hidden">
+            <div class="section-header">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="btn btn-icon" onclick="showSection('dashboard')">
+                        <span class="material-icons">arrow_back</span>
+                    </button>
+                    <h2 style="margin:0">Store Products</h2>
+                </div>
+                <button class="btn btn-success" onclick="openModal('product-modal')">
+                    <span class="material-icons">add</span> Add Product
+                </button>
+            </div>
+            <div class="list-card" id="products-container" style="margin-top:20px;"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Hierarchy Item / Category Modal -->
+<div id="item-modal" class="modal">
+    <div class="modal-content">
+        <span class="material-icons" style="position: absolute; right: 25px; top: 25px; cursor: pointer;" onclick="closeModal('item-modal')">close</span>
+        <h3 id="modal-title">Add Category</h3>
+        <div class="form-group">
+            <label>Title *</label>
+            <input type="text" id="modal-item-title" placeholder="e.g. English Grammar / Noun / Practice Set 1">
+        </div>
+        <div class="form-group">
+            <label>Icon / Image URL</label>
+            <input type="text" id="modal-item-icon" placeholder="Image link...">
+            <input type="file" id="modal-icon-file" accept="image/*" style="display:none;" onchange="uploadFileToStorage('modal-icon-file', 'modal-item-icon', 'modal-icon-progress')">
+            <button type="button" class="btn btn-upload" onclick="document.getElementById('modal-icon-file').click()"><span class="material-icons" style="font-size:16px;">cloud_upload</span> Upload Image to Firebase Storage</button>
+            <div id="modal-icon-progress" class="upload-status"></div>
+        </div>
+        <div class="form-group" id="flow-type-group">
+            <label>Item Type</label>
+            <select id="modal-item-type" onchange="toggleItemFields()">
+                <option value="pdf">PDF Content</option>
+                <option value="mcq">MCQ Quiz</option>
+            </select>
+            <textarea id="q-explanation" rows="3" placeholder="Explanation (solution)"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Status (Deeper Folder vs Final Item)</label>
+            <select id="modal-item-status" onchange="toggleItemFields()">
+                <option value="closed">Folder (Deeper - Add Services Inside)</option>
+                <option value="open">Leaf (Final Content / Questions / PDF)</option>
+            </select>
+        </div>
+        <div class="form-group hidden" id="pdf-url-group">
+            <label>Link / PDF URL</label>
+            <input type="text" id="modal-item-pdf" placeholder="https://...">
+            <input type="file" id="modal-pdf-file" accept="application/pdf,image/*" style="display:none;" onchange="uploadFileToStorage('modal-pdf-file', 'modal-item-pdf', 'modal-pdf-progress')">
+            <button type="button" class="btn btn-upload" onclick="document.getElementById('modal-pdf-file').click()"><span class="material-icons" style="font-size:16px;">cloud_upload</span> Upload File to Firebase Storage</button>
+            <div id="modal-pdf-progress" class="upload-status"></div>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" id="modal-submit-btn">Save Item</button>
+    </div>
+</div>
+
+<!-- Question Modal -->
+<div id="question-modal" class="modal">
+    <div class="modal-content">
+        <span class="material-icons" style="position: absolute; right: 25px; top: 25px; cursor: pointer;" onclick="closeModal('question-modal')">close</span>
+        <h3 id="q-modal-title">Question</h3>
+        <div class="form-group"><label>Question Text *</label><textarea id="q-text" rows="3"></textarea></div>
+        <div class="form-group"><label>Option A *</label><input type="text" id="q-a"></div>
+        <div class="form-group"><label>Option B *</label><input type="text" id="q-b"></div>
+        <div class="form-group"><label>Option C</label><input type="text" id="q-c"></div>
+        <div class="form-group"><label>Option D</label><input type="text" id="q-d"></div>
+        <div class="form-group">
+            <label>Correct Ans *</label>
+            <select id="q-correct"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" id="q-submit-btn" onclick="saveQuestion()">Save Question</button>
+    </div>
+</div>
+
+<!-- Update Modal -->
+<div id="update-modal" class="modal">
+    <div class="modal-content">
+        <span class="material-icons" style="position: absolute; right: 25px; top: 25px; cursor: pointer;" onclick="closeModal('update-modal')">close</span>
+        <h3 id="u-modal-title">Update</h3>
+        <div class="form-group"><label>Title *</label><input type="text" id="update-title"></div>
+        <div class="form-group">
+            <label>Image URL</label>
+            <input type="text" id="update-img">
+            <input type="file" id="update-img-file" accept="image/*" style="display:none;" onchange="uploadFileToStorage('update-img-file', 'update-img', 'update-img-progress')">
+            <button type="button" class="btn btn-upload" onclick="document.getElementById('update-img-file').click()"><span class="material-icons" style="font-size:16px;">cloud_upload</span> Upload Image to Firebase Storage</button>
+            <div id="update-img-progress" class="upload-status"></div>
+        </div>
+        <div class="form-group"><label>Message *</label><textarea id="update-desc" rows="4"></textarea></div>
+        <div class="form-group"><label>Link</label><input type="text" id="update-url"></div>
+        <button class="btn btn-primary" style="width: 100%;" id="u-submit-btn" onclick="saveUpdate()">Post Update</button>
+    </div>
+</div>
+
+<!-- Bulk Question Modal -->
+<div id="bulk-question-modal" class="modal">
+    <div class="modal-content">
+        <span class="material-icons" style="position: absolute; right: 25px; top: 25px; cursor: pointer;" onclick="closeModal('bulk-question-modal')">close</span>
+        <h3>Bulk Upload Questions</h3>
+        <p style="font-size: 12px; color: var(--text-light); margin-bottom: 15px;">
+            Paste a JSON array of questions. Ensure all required fields (question, a, b, correct) are present.<br>
+            <strong>Template:</strong> <code>[{"question": "...", "a": "...", "b": "...", "c": "...", "d": "...", "correct": "A", "explanation": "..."}]</code>
+        </p>
+        <div class="form-group">
+            <textarea id="bulk-q-json" rows="12" placeholder='[
+  {
+    "question": "Sample Question?",
+    "a": "Option A",
+    "b": "Option B",
+    "c": "Option C",
+    "d": "Option D",
+    "correct": "A"
+  }
+]' style="font-family: monospace; font-size: 12px;"></textarea>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="saveBulkQuestions()">Process &amp; Save All</button>
+    </div>
+</div>
+
+<!-- Product Modal -->
+<div id="product-modal" class="modal">
+    <div class="modal-content">
+        <span class="material-icons" style="position: absolute; right: 25px; top: 25px; cursor: pointer;" onclick="closeModal('product-modal')">close</span>
+        <h3 id="p-modal-title">Product</h3>
+        <div class="form-group"><label>Product Title *</label><input type="text" id="product-title" placeholder="e.g. Grammar Paid PDF / Course"></div>
+        <div class="form-group"><label>Price (₹) *</label><input type="number" id="product-price" placeholder="e.g. 99" step="0.01"></div>
+        <div class="form-group">
+            <label>Icon / Image URL</label>
+            <input type="text" id="product-icon" placeholder="https://...">
+            <input type="file" id="product-icon-file" accept="image/*" style="display:none;" onchange="uploadFileToStorage('product-icon-file', 'product-icon', 'product-icon-progress')">
+            <button type="button" class="btn btn-upload" onclick="document.getElementById('product-icon-file').click()"><span class="material-icons" style="font-size:16px;">cloud_upload</span> Upload Image to Firebase Storage</button>
+            <div id="product-icon-progress" class="upload-status"></div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea id="product-desc" rows="3" placeholder="Brief description of product"></textarea></div>
+        <div class="form-group">
+            <label>Paid Content / Unlock Link (User gets after payment) *</label>
+            <input type="text" id="product-url" placeholder="https://drive.google.com/... or link">
+            <input type="file" id="product-file" accept="application/pdf,image/*" style="display:none;" onchange="uploadFileToStorage('product-file', 'product-url', 'product-file-progress')">
+            <button type="button" class="btn btn-upload" onclick="document.getElementById('product-file').click()"><span class="material-icons" style="font-size:16px;">cloud_upload</span> Upload Paid File to Firebase Storage</button>
+            <div id="product-file-progress" class="upload-status"></div>
+        </div>
+        <button class="btn btn-primary" style="width: 100%;" id="p-submit-btn" onclick="saveProduct()">Save Product</button>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, serverTimestamp, query, orderBy, updateDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+    import { getDatabase, ref as rdbRef, set as rdbSet, onValue as rdbOnValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+  "apiKey": "AIzaSyBGT4cVwtnBf2IHLqsXJ-OU7mIvlWZJ_5M",
+  "authDomain": "bihar-board-728e2.firebaseapp.com",
+  "databaseURL": "https://bihar-board-728e2-default-rtdb.firebaseio.com",
+  "projectId": "bihar-board-728e2",
+  "storageBucket": "bihar-board-728e2.firebasestorage.app",
+  "messagingSenderId": "72004954171",
+  "appId": "1:72004954171:web:030618049837b217bcd41e"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+    const rdb = getDatabase(app);
+
+    let currentNav = { level: 0, path: 'Item', flowType: 'pdf' };
+    let activeQuesPath = null;
+    let unsubscribe = null;
+    let editId = null; // Track ID for editing
+
+    // --- Firebase Storage Upload Helper ---
+    window.uploadFileToStorage = (fileInputId, targetInputId, progressId) => {
+        const fileInput = document.getElementById(fileInputId);
+        const targetInput = document.getElementById(targetInputId);
+        const progressEl = document.getElementById(progressId);
+
+        if (!fileInput.files || fileInput.files.length === 0) return;
+        const f = fileInput.files[0];
+        if (f.type.startsWith('image/') && !['modal-item-pdf','product-url'].includes(targetInputId)) {
+            shrink(f, targetInputId === 'modal-item-icon' || targetInputId === 'product-icon' ? 256 : 800).then(u => { targetInput.value = u; alert('Photo lag gayi. Ab Save dabayein.'); });
+            return;
+        }
+        const file = fileInput.files[0];
+        const sRef = storageRef(storage, 'uploads/' + Date.now() + '_' + file.name);
+        const uploadTask = uploadBytesResumable(sRef, file);
+
+        progressEl.style.display = 'block';
+        progressEl.innerText = 'Uploading 0%...';
+
+        uploadTask.on('state_changed',
+            (snapshot) => {
+                const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+                progressEl.innerText = 'Uploading ' + Math.round(progress) + '%...';
+            },
+            (error) => {
+                alert('Upload failed: ' + error.message);
+                progressEl.style.display = 'none';
+            },
+            async () => {
+                const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                targetInput.value = downloadURL;
+                progressEl.innerText = 'Upload successful!';
+                setTimeout(() => { progressEl.style.display = 'none'; }, 2000);
+            }
+        );
+    };
+
+    // --- Auth ---
+    window.login = () => {
+        const e = document.getElementById('admin-email').value, p = document.getElementById('admin-password').value;
+        signInWithEmailAndPassword(auth, e, p).catch(err => document.getElementById('login-error').innerText = err.message);
+    };
+    window.logout = () => signOut(auth);
+    onAuthStateChanged(auth, user => {
+        if (user) { document.getElementById('login-screen').classList.add('hidden'); document.getElementById('main-content').classList.remove('hidden'); }
+        else { document.getElementById('login-screen').classList.remove('hidden'); document.getElementById('main-content').classList.add('hidden'); }
+    });
+
+    // --- Navigation ---
+    window.showSection = (s) => {
+        ['dashboard', 'hierarchy-section', 'updates-section', 'questions-section', 'settings-config-section', 'products-section'].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.classList.add('hidden');
+        });
+
+        if (s === 'home-items') setupHierarchy(0, 'Item', 'Categories');
+        else if (s === 'updates') { document.getElementById('updates-section').classList.remove('hidden'); loadUpdates(); }
+        else if (s === 'products') { document.getElementById('products-section').classList.remove('hidden'); loadProducts(); }
+        else if (s === 'settings-config') { document.getElementById('settings-config-section').classList.remove('hidden'); loadConfig(); }
+        else {
+            const el = document.getElementById(s);
+            if(el) el.classList.remove('hidden');
+        }
+    };
+
+    // --- Config & Realtime DB Maintenance Logic ---
+    window.loadConfig = async () => {
+        const snap = await getDoc(doc(db, "app_settings", "config"));
+        if (snap.exists()) {
+            document.getElementById('config-privacy-url').value = snap.data().privacy_policy || '';
+        }
+
+        const mRef = rdbRef(rdb, "maintenance");
+        rdbOnValue(mRef, (snapshot) => {
+            const val = snapshot.val();
+            const isM = typeof val === 'boolean' ? val : (val && val.isUnderMaintenance) || false;
+            document.getElementById('maintenance-toggle').checked = isM;
+            document.getElementById('maintenance-status-text').innerText = isM ? "App is UNDER MAINTENANCE (Users blocked)" : "App is LIVE (Normal Operation)";
+        });
+    };
+
+    window.saveConfig = async () => {
+        const url = document.getElementById('config-privacy-url').value;
+        const isMaintenance = document.getElementById('maintenance-toggle').checked;
+
+        await updateDoc(doc(db, "app_settings", "config"), { privacy_policy: url })
+            .catch(async () => {
+                await setDoc(doc(db, "app_settings", "config"), { privacy_policy: url });
+            });
+
+        await rdbSet(rdbRef(rdb, "maintenance"), isMaintenance);
+        alert("Settings and Realtime Maintenance Mode saved successfully!");
+    };
+
+    function setupHierarchy(level, path, title, flowType = 'pdf') {
+        currentNav = { level, path, flowType };
+        document.getElementById('hierarchy-section').classList.remove('hidden');
+        document.getElementById('hier-title').innerText = level === 0 ? "Categories" : title;
+        document.getElementById('hier-add-btn').innerHTML = `<span class="material-icons">add</span> ${level === 0 ? "Add Category" : "Add Service / Item"}`;
+        document.getElementById('hier-breadcrumb').innerHTML = `<span>Hierarchy</span> / ` + path.replace(/\//g, ' / ');
+
+        document.getElementById('hier-back-btn').onclick = () => {
+            if (level === 0) showSection('dashboard');
+            else {
+                let p = path.split('/'); p.pop(); p.pop();
+                setupHierarchy(level - 1, p.join('/') || 'Item', level === 1 ? 'Categories' : 'Folder', flowType);
+            }
+        };
+        loadHierarchyData();
+    }
+
+    // --- Modal Logic ---
+    window.openModal = (id, edit = false) => {
+        document.getElementById(id).style.display = 'flex';
+        if (!edit) {
+            editId = null;
+            if (id === 'item-modal') {
+                document.getElementById('modal-title').innerText = currentNav.level === 0 ? "Add Category" : "Add Service / Item";
+                ['modal-item-title', 'modal-item-icon', 'modal-item-pdf'].forEach(i => document.getElementById(i).value = '');
+                document.getElementById('modal-item-status').value = 'closed';
+                toggleItemFields();
+            } else if (id === 'update-modal') {
+                document.getElementById('u-modal-title').innerText = "Post Update";
+                ['update-title', 'update-img', 'update-desc', 'update-url'].forEach(i => document.getElementById(i).value = '');
+            } else if (id === 'question-modal') {
+                document.getElementById('q-modal-title').innerText = "Add Question";
+                ['q-text', 'q-a', 'q-b', 'q-c', 'q-d'].forEach(i => document.getElementById(i).value = '');
+            } else if (id === 'product-modal') {
+                document.getElementById('p-modal-title').innerText = "Add Product";
+                ['product-title', 'product-price', 'product-icon', 'product-desc', 'product-url'].forEach(i => document.getElementById(i).value = '');
+            }
+        }
+    };
+    window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+    window.toggleItemFields = () => {
+        const s = document.getElementById('modal-item-status').value, t = document.getElementById('modal-item-type').value;
+        const pdfGrp = document.getElementById('pdf-url-group');
+        if (s === 'open' && t === 'pdf') pdfGrp.classList.remove('hidden');
+        else pdfGrp.classList.add('hidden');
+    };
+
+    document.getElementById('hier-add-btn').onclick = () => {
+        const typeSelect = document.getElementById('modal-item-type');
+        typeSelect.value = currentNav.level > 0 ? currentNav.flowType : 'pdf';
+        document.getElementById('flow-type-group').classList.remove('hidden');
+        document.getElementById('modal-submit-btn').onclick = saveHierarchyItem;
+        openModal('item-modal');
+    };
+
+    async function saveHierarchyItem() {
+        const title = document.getElementById('modal-item-title').value, icon = document.getElementById('modal-item-icon').value,
+              status = document.getElementById('modal-item-status').value, type = document.getElementById('modal-item-type').value, pdf = document.getElementById('modal-item-pdf').value;
+        if (!title) return alert("Title is required");
+
+        const data = { title, iconUrl: icon, status, itemType: type, url: (status === 'open' && type === 'pdf') ? pdf : '' };
+
+        if (editId) {
+            await updateDoc(doc(db, currentNav.path, editId), data);
+        } else {
+            data.createdAt = serverTimestamp();
+            await addDoc(collection(db, currentNav.path), data);
+        }
+        closeModal('item-modal');
+    }
+
+    // --- Load Data ---
+    function loadHierarchyData() {
+        if (unsubscribe) unsubscribe();
+        unsubscribe = onSnapshot(query(collection(db, currentNav.path), orderBy("createdAt", "asc")), snap => {
+            const container = document.getElementById('hier-container'); container.innerHTML = snap.empty ? `<div style="padding:40px; text-align:center;">No ${currentNav.level === 0 ? "categories" : "items"} found. Click Add to create one.</div>` : '';
+            snap.forEach(d => {
+                const data = d.data(), id = d.id, div = document.createElement('div');
+                div.className = 'item-row';
+                div.innerHTML = `
+                    <img src="${data.iconUrl || 'https://via.placeholder.com/50'}" onerror="this.src='https://via.placeholder.com/50'">
+                    <div class="item-content">
+                        <strong>${data.title}</strong>
+                        ${data.itemType === 'pdf' && data.url ? `<div style="font-size: 11px; color: var(--success); margin-top: 2px; word-break: break-all;">${data.url}</div>` : ''}
+                        <div style="margin-top: 4px;">
+                            <span class="badge badge-${data.status}">${data.status === 'closed' ? '📁 Folder / Set Container' : '📝 Quiz / Leaf Content'}</span>
+                            <span class="badge badge-type">${data.itemType}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        ${data.status === 'closed' ? `<button class="btn btn-icon" style="background: #E8F5E9; color: #2E7D32;" title="Open Folder / Sub-items" onclick="event.stopPropagation(); openFolder('${id}', '${data.title.replace(/[\\'"]/g,'')}', '${data.itemType}')"><span class="material-icons">folder_open</span></button>` : ''}
+                        ${data.itemType === 'mcq' && data.status === 'open' ? `<button class="btn btn-icon" style="background: #FFF3E0; color: #E65100;" title="Manage Questions" onclick="event.stopPropagation(); openQuestionManager('${currentNav.path}/${id}/QnA', '${data.title.replace(/[\\'"]/g,'')}')"><span class="material-icons">quiz</span></button>` : ''}
+                        <button class="btn btn-icon btn-edit" title="Edit" onclick="event.stopPropagation(); editHierarchyDoc('${id}')"><span class="material-icons">edit</span></button>
+                        <button class="btn btn-icon btn-delete" title="Delete" onclick="event.stopPropagation(); deleteHierarchyDoc('${id}')"><span class="material-icons">delete</span></button>
+                    </div>
+                `;
+                div.onclick = () => {
+                    if (data.status === 'closed') {
+                        openFolder(id, data.title, data.itemType);
+                    } else if (data.itemType === 'mcq') {
+                        openQuestionManager(`${currentNav.path}/${id}/QnA`, data.title);
+                    } else if (data.itemType === 'pdf' && data.url) {
+                        window.open(data.url, '_blank');
+                    }
+                };
+                container.appendChild(div);
+            });
+        });
+    }
+
+    window.openFolder = (id, title, itemType) => {
+        const nextLevel = currentNav.level + 1;
+        const nextColl = nextLevel === 1 ? 'Category' : nextLevel === 2 ? 'SubCategory' : 'MicroCategory';
+        setupHierarchy(nextLevel, `${currentNav.path}/${id}/${nextColl}`, title, itemType);
+    };
+
+    window.editHierarchyDoc = async id => {
+        editId = id;
+        const snap = await getDoc(doc(db, currentNav.path, id));
+        const data = snap.data();
+        document.getElementById('modal-title').innerText = currentNav.level === 0 ? "Edit Category" : "Edit Service / Item";
+        document.getElementById('modal-item-title').value = data.title;
+        document.getElementById('modal-item-icon').value = data.iconUrl || '';
+        document.getElementById('modal-item-status').value = data.status || 'closed';
+        document.getElementById('modal-item-type').value = data.itemType || 'pdf';
+        document.getElementById('flow-type-group').classList.remove('hidden');
+        document.getElementById('modal-item-pdf').value = data.url || '';
+        toggleItemFields();
+        document.getElementById('modal-submit-btn').onclick = saveHierarchyItem;
+        openModal('item-modal', true);
+    };
+
+    window.deleteHierarchyDoc = async id => { if(confirm("Delete this item and its contents?")) await deleteDoc(doc(db, currentNav.path, id)); };
+
+    // --- Updates Logic ---
+    window.saveUpdate = async () => {
+        const t = document.getElementById('update-title').value,
+              img = document.getElementById('update-img').value,
+              m = document.getElementById('update-desc').value,
+              u = document.getElementById('update-url').value;
+        if(!t || !m) return alert("Title and Message are required");
+
+        const data = { title: t, imageUrl: img, message: m, url: u };
+
+        if (editId) {
+            await updateDoc(doc(db, "update", editId), data);
+        } else {
+            data.timestamp = serverTimestamp();
+            await addDoc(collection(db, "update"), data);
+        }
+        closeModal('update-modal');
+    };
+
+    function loadUpdates() {
+        onSnapshot(query(collection(db, "update"), orderBy("timestamp", "desc")), snap => {
+            const container = document.getElementById('updates-container'); container.innerHTML = snap.empty ? '<div style="padding:20px; text-align:center;">No updates found.</div>' : '';
+            snap.forEach(d => {
+                const data = d.data(), id = d.id;
+                const div = document.createElement('div'); div.className = 'item-row';
+                div.innerHTML = `
+                    <div class="item-content"><strong>${data.title}</strong><p style="margin:5px 0; font-size:13px;">${data.message}</p></div>
+                    <div class="item-actions">
+                        <button class="btn btn-icon btn-edit" onclick="editUpdateDoc('${id}')"><span class="material-icons">edit</span></button>
+                        <button class="btn btn-icon btn-delete" onclick="deleteUpdateDoc('${id}')"><span class="material-icons">delete</span></button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        });
+    }
+
+    window.editUpdateDoc = async id => {
+        editId = id;
+        const snap = await getDoc(doc(db, "update", id));
+        const data = snap.data();
+        document.getElementById('u-modal-title').innerText = "Edit Update";
+        document.getElementById('update-title').value = data.title || '';
+        document.getElementById('update-img').value = data.imageUrl || '';
+        document.getElementById('update-desc').value = data.message || '';
+        document.getElementById('update-url').value = data.url || '';
+        openModal('update-modal', true);
+    };
+
+    window.deleteUpdateDoc = async id => {
+        if(confirm("Delete this update?")) {
+            await deleteDoc(doc(db, "update", id));
+        }
+    };
+
+    // --- Questions Logic ---
+    function openQuestionManager(path, title) {
+        activeQuesPath = path;
+        ['dashboard', 'hierarchy-section'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        document.getElementById('questions-section').classList.remove('hidden');
+        document.getElementById('ques-title').innerText = title;
+        document.getElementById('ques-back-btn').onclick = () => { document.getElementById('questions-section').classList.add('hidden'); document.getElementById('hierarchy-section').classList.remove('hidden'); };
+        loadQuestions();
+    }
+
+    window.saveQuestion = async () => {
+        const q = document.getElementById('q-text').value, a = document.getElementById('q-a').value, b = document.getElementById('q-b').value, c = document.getElementById('q-c').value, d = document.getElementById('q-d').value, cor = document.getElementById('q-correct').value, explanation = document.getElementById('q-explanation').value;
+        if(!q || !a || !b) return alert("Question and Options A & B are required");
+        if (editId) {
+            await updateDoc(doc(db, activeQuesPath, editId), { question: q, a, b, c, d, correct: cor, explanation });
+        } else {
+            await addDoc(collection(db, activeQuesPath), { question: q, a, b, c, d, correct: cor, explanation, timestamp: serverTimestamp() });
+        }
+        closeModal('question-modal');
+    };
+
+    window.saveBulkQuestions = async () => {
+        const jsonStr = document.getElementById('bulk-q-json').value;
+        if(!jsonStr) return alert("Please paste JSON data");
+        try {
+            const data = JSON.parse(jsonStr);
+            if(!Array.isArray(data)) throw new Error("Data must be a JSON array [ ... ]");
+
+            const promises = data.map(item => {
+                if(!item.question || !item.a || !item.b || !item.correct) {
+                    throw new Error("Missing required fields (question, a, b, correct) in one of the items");
+                }
+                return addDoc(collection(db, activeQuesPath), {
+                    question: item.question,
+                    a: item.a,
+                    b: item.b,
+                    c: item.c || "",
+                    d: item.d || "",
+                    correct: item.correct,
+                    explanation: item.explanation || "",
+                    timestamp: serverTimestamp()
+                });
+            });
+
+            await Promise.all(promises);
+            alert(`Success! ${data.length} questions uploaded.`);
+            document.getElementById('bulk-q-json').value = '';
+            closeModal('bulk-question-modal');
+        } catch (e) {
+            alert("Error: " + e.message);
+        }
+    };
+
+    function loadQuestions() {
+        onSnapshot(query(collection(db, activeQuesPath), orderBy("timestamp", "desc")), snap => {
+            const container = document.getElementById('questions-container'); container.innerHTML = snap.empty ? '<div style="padding:20px; text-align:center;">No questions found.</div>' : '';
+            snap.forEach(d => {
+                const data = d.data(), id = d.id, div = document.createElement('div');
+                div.className = 'item-row';
+                div.innerHTML = `
+                    <div class="item-content"><strong>Q: ${data.question}</strong><br><small>A: ${data.a} | B: ${data.b} | Ans: ${data.correct}</small></div>
+                    <div class="item-actions">
+                        <button class="btn btn-icon btn-edit" onclick="editQuestionDoc('${id}')"><span class="material-icons">edit</span></button>
+                        <button class="btn btn-icon btn-delete" onclick="deleteQuestionDoc('${id}')"><span class="material-icons">delete</span></button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        });
+    }
+
+    window.editQuestionDoc = async id => {
+        editId = id;
+        const snap = await getDoc(doc(db, activeQuesPath, id));
+        const data = snap.data();
+        document.getElementById('q-modal-title').innerText = "Edit Question";
+        document.getElementById('q-text').value = data.question;
+        document.getElementById('q-a').value = data.a;
+        document.getElementById('q-b').value = data.b;
+        document.getElementById('q-c').value = data.c || '';
+        document.getElementById('q-d').value = data.d || '';
+        document.getElementById('q-correct').value = data.correct || 'A';
+        document.getElementById('q-explanation').value = data.explanation || '';
+        openModal('question-modal', true);
+    };
+
+    window.deleteQuestionDoc = async id => {
+        if(confirm("Delete this question?")) {
+            await deleteDoc(doc(db, activeQuesPath, id));
+        }
+    };
+
+    // --- Products Logic ---
+    window.saveProduct = async () => {
+        const t = document.getElementById('product-title').value,
+              p = parseFloat(document.getElementById('product-price').value) || 0,
+              icon = document.getElementById('product-icon').value,
+              desc = document.getElementById('product-desc').value,
+              url = document.getElementById('product-url').value;
+
+        if(!t) return alert("Product title is required");
+
+        const data = { title: t, price: p, iconUrl: icon, description: desc, url: url };
+
+        if (editId) {
+            await updateDoc(doc(db, "products", editId), data);
+        } else {
+            data.createdAt = serverTimestamp();
+            await addDoc(collection(db, "products"), data);
+        }
+        closeModal('product-modal');
+    };
+
+    function loadProducts() {
+        onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), snap => {
+            const container = document.getElementById('products-container');
+            container.innerHTML = snap.empty ? '<div style="padding:20px; text-align:center;">No products found.</div>' : '';
+            snap.forEach(d => {
+                const data = d.data(), id = d.id;
+                const div = document.createElement('div'); div.className = 'item-row';
+                div.innerHTML = `
+                    <img src="${data.iconUrl || 'https://via.placeholder.com/50'}" onerror="this.src='https://via.placeholder.com/50'">
+                    <div class="item-content">
+                        <strong>${data.title}</strong> &nbsp; <span style="color: var(--success); font-weight: 600;">₹${data.price || 0}</span>
+                        <p style="margin:3px 0; font-size:13px; color: var(--text-light);">${data.description || ''}</p>
+                        ${data.url ? `<div style="font-size: 12px; color: var(--primary); margin-top: 4px; word-break: break-all;"><strong>Paid Link / File:</strong> ${data.url}</div>` : '<div style="font-size: 12px; color: var(--danger);">No paid link added</div>'}
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn btn-icon btn-edit" onclick="editProductDoc('${id}')"><span class="material-icons">edit</span></button>
+                        <button class="btn btn-icon btn-delete" onclick="deleteProductDoc('${id}')"><span class="material-icons">delete</span></button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        });
+    }
+
+    window.editProductDoc = async id => {
+        editId = id;
+        const snap = await getDoc(doc(db, "products", id));
+        const data = snap.data();
+        document.getElementById('p-modal-title').innerText = "Edit Product";
+        document.getElementById('product-title').value = data.title || '';
+        document.getElementById('product-price').value = data.price !== undefined ? data.price : '';
+        document.getElementById('product-icon').value = data.iconUrl || '';
+        document.getElementById('product-desc').value = data.description || '';
+        document.getElementById('product-url').value = data.url || '';
+        openModal('product-modal', true);
+    };
+
+    window.deleteProductDoc = async id => {
+        if(confirm("Delete this product?")) {
+            await deleteDoc(doc(db, "products", id));
+        }
+    };
+
+</script>
+<div id="extra" style="display:none;position:fixed;inset:0;background:#f5f6fa;overflow:auto;padding:16px;z-index:999"></div>
+<script type="module">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import {getFirestore,collection,getDocs,getDoc,setDoc,Timestamp,addDoc,updateDoc,deleteDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const box=document.getElementById('extra');
+const raw=u=>{try{const x=new URL(u);if(/(^|\.)dropbox\.com$/.test(x.hostname)){x.searchParams.delete('dl');x.searchParams.set('raw','1')}return x.href}catch(e){return u}};
+window.shrink=async(f,max)=>{const i=await createImageBitmap(f),k=Math.min(1,max/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)};
+const el=(t,x,p=box)=>{const e=document.createElement(t);e.textContent=x||'';e.style.margin='6px 0';p.append(e);return e};
+const all=async n=>(await getDocs(collection(getFirestore(getApp()),n))).docs;
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+onAuthStateChanged(getAuth(getApp()),u=>{if(u)all('users').then(d=>document.getElementById('total').textContent='Total Users: '+d.length).catch(()=>{})});
+window.openExtra=async v=>{box.style.display='block';box.innerHTML='';el('button','← Back').onclick=()=>box.style.display='none';
+ try{if(v==='banners'){el('h3','Slider Image 1 se 9 (Dropbox ya photo ka link)');const db=getFirestore(getApp()),have=Object.fromEntries((await all('banners')).map(d=>[d.id,d.data()]));
+   for(let n=1;n<=9;n++){const cur=have['slot'+n]||{};el('b','Slider Image '+n);const a=el('input'),b=el('input'),pre=el('img');a.placeholder='Photo link';b.placeholder='Click karne par khulne wala link (optional)';a.value=cur.imageUrl||'';b.value=cur.url||'';a.style.width=b.style.width=pre.style.width='100%';
+    const show=()=>{const u=a.value.trim();pre.src=u?raw(u):'';pre.style.display=u?'block':'none'};show();a.oninput=show;
+    el('button','Update '+n).onclick=async()=>{const u=a.value.trim(),r=doc(db,'banners','slot'+n);if(u&&!u.startsWith('https://'))return alert('https:// wala poora link daalein');if(u)await setDoc(r,{imageUrl:u,url:b.value.trim(),createdAt:Timestamp.fromMillis(2000000000000-n*1000)});else await deleteDoc(r);alert(u?'Update ho gaya':'Slider '+n+' hata diya')}}
+   el('h3','Banner (chaudi photo, 2:1)');const f=el('input');f.type='file';f.accept='image/*';f.multiple=true;const l=el('input');l.placeholder='Click link (optional)';
+   el('button','Add banner').onclick=async()=>{if(!f.files[0])return alert('Photo chunein');for(const p of f.files)await addDoc(collection(getFirestore(getApp()),'banners'),{imageUrl:await shrink(p,900),url:l.value,createdAt:serverTimestamp()});openExtra(v)};
+   for(const d of await all('banners')){const m=el('img');m.src=d.data().imageUrl;m.style.width='100%';el('button','Delete').onclick=async()=>{if(confirm('Delete?')){await deleteDoc(d.ref);openExtra(v)}}}}
+  else if(v==='links'){el('h3','App Links (poora https:// link likhein)');const r=doc(getFirestore(getApp()),'app_settings','links'),cur=(await getDoc(r)).data()||{},inp={};for(const k of ['whatsapp','telegram','youtube','instagram','more','privacy']){el('div',k);const i=el('input');i.value=cur[k]||'';i.style.width='100%';inp[k]=i}el('button','Save').onclick=async()=>{await setDoc(r,Object.fromEntries(Object.entries(inp).map(([k,i])=>[k,i.value.trim()])));alert('Save ho gaya')}}
+  else if(v==='doubts'){el('h3','Doubts');for(const d of (await all('doubts')).sort((a,b)=>(a.data().reply?1:0)-(b.data().reply?1:0))){const x=d.data();el('b',`${x.name} (${x.mobile})`);el('div',x.text);const t=el('textarea');t.value=x.reply||'';t.style.width='100%';el('button','Jawab save karein').onclick=async()=>{await updateDoc(d.ref,{reply:t.value});alert('Save ho gaya')};const a=el('a',' WhatsApp');a.href='https://wa.me/91'+String(x.mobile).replace(/\D/g,'')}}
+  else{const u=await all('users'),s=(await all('scores')).map(d=>d.data()).sort((a,b)=>String(a.title).localeCompare(b.title)||b.score-a.score);
+   el('h3',`Students: ${u.length}`);const day=v=>{const d=v?.toDate?v.toDate():new Date(v||NaN);return isNaN(d)?'-':d.toLocaleString('en-IN')},when=d=>Date.parse(d.data().joined)||0;u.sort((x,y)=>when(y)-when(x));
+el('button','Students CSV download').onclick=()=>{const q=v=>'"'+String(v||'').replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['Name,Mobile,Email,Joined,Last login\n'+u.map(d=>{const x=d.data();return[x.name,x.mobile,x.email,day(x.joined),day(x.lastSeen)].map(q).join(',')}).join('\n')],{type:'text/csv'}));l.download='students.csv';l.click()};
+u.forEach(d=>{const x=d.data(),c=el('div');c.style.cssText='background:#fff;padding:12px;border-radius:10px;margin:8px 0';el('b',x.name||x.email,c);el('div',`📞 ${x.mobile||'-'} · ${x.email}`,c);el('div',`Joined: ${day(x.joined)}`,c);el('div',`Last login: ${day(x.lastSeen)}`,c);el('div',`App: ${Math.round((x.timeApp||0)/60)} min · Tests: ${Math.round((x.timeQuiz||0)/60)} min`,c)});el('h3','Results');let t,n;s.forEach(x=>{if(x.quiz!==t){t=x.quiz;n=0;el('h4',x.title)}el('div',`${++n}. ${x.name} : ${x.score}/${x.total}`)})}
+ }catch(e){el('p','Load nahi hua: rules check karein.')}};
+</script>
+</body>
+</html>
